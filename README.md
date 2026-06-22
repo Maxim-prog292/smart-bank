@@ -1,1 +1,1 @@
-# smart-bank
+# smart-bank - умная копилка
