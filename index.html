@@ -37,15 +37,16 @@
 
       <section class="bottom-controls" aria-label="Управление">
         <button class="secondary" id="backButton">Назад</button>
+        <button class="secondary" id="resetDistributionButton">Сбросить накопления</button>
         <button class="primary" id="mainButton">Готово</button>
       </section>
 
       <section class="summary-screen" id="summaryScreen" hidden>
         <section class="summary-card" id="summaryCard">
           <p class="summary-eyebrow">Твой финансовый итог</p>
-          <h2>100 рублей распределены с умом</h2>
+          <h2 id="summaryTitle">100 рублей распределены с умом</h2>
           <div class="summary-lines" id="summaryLines"></div>
-          <p class="summary-note">
+          <p class="summary-note" id="summaryNote">
             Ты научился главному: деньги можно тратить с умом, копить на мечту и помогать другим.
           </p>
           <div class="summary-actions">
@@ -69,7 +70,8 @@
           <p class="start-kicker">Первые деньги</p>
           <h2>Умная копилка</h2>
           <p>
-            Распредели 100 рублей между тратами, мечтой и добрым делом, а потом собери свою историю.
+            Распредели 100 рублей между тратами, мечтой и добрым делом: перетаскивай монетки в копилки
+            или нажимай сначала на монетку, а потом на нужную копилку.
           </p>
           <button id="startButton">Начать игру</button>
         </div>

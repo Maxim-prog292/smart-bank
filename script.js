@@ -25,19 +25,73 @@ const banks = [
 
 const choices = {
   spend: [
-    { id: "sweets", title: "Вкусняшки", text: "Конфеты или мороженое", price: 20, icon: "А" },
-    { id: "toy", title: "Игрушка", text: "Игрушка или настольная игра", price: 50, icon: "Б" },
-    { id: "book", title: "Книга", text: "Книга или раскраска", price: 30, icon: "В" },
+    {
+      id: "sweets",
+      title: "Вкусняшки",
+      text: "Конфеты или мороженое",
+      price: 20,
+      icon: "А",
+    },
+    {
+      id: "toy",
+      title: "Игрушка",
+      text: "Игрушка или настольная игра",
+      price: 50,
+      icon: "Б",
+    },
+    {
+      id: "book",
+      title: "Книга",
+      text: "Книга или раскраска",
+      price: 30,
+      icon: "В",
+    },
   ],
   save: [
-    { id: "bike", title: "Велосипед", text: "Или самокат для прогулок", price: 50, icon: "А" },
-    { id: "gift", title: "Подарок", text: "Для друга или семьи", price: 30, icon: "Б" },
-    { id: "dream", title: "Большая игрушка", text: "Настоящая мечта", price: 40, icon: "В" },
+    {
+      id: "bike",
+      title: "Велосипед",
+      text: "Или самокат для прогулок",
+      price: 50,
+      icon: "А",
+    },
+    {
+      id: "gift",
+      title: "Подарок",
+      text: "Для друга или семьи",
+      price: 30,
+      icon: "Б",
+    },
+    {
+      id: "dream",
+      title: "Большая игрушка",
+      text: "Настоящая мечта",
+      price: 40,
+      icon: "В",
+    },
   ],
   help: [
-    { id: "animals", title: "Животные", text: "Корм для бездомных животных", price: 10, icon: "А" },
-    { id: "children", title: "Дети", text: "Подарок ребенку в детский дом", price: 10, icon: "Б" },
-    { id: "school", title: "Школа", text: "Помощь в школе или классе", price: 10, icon: "В" },
+    {
+      id: "animals",
+      title: "Животные",
+      text: "Корм для бездомных животных",
+      price: 40,
+      icon: "А",
+    },
+    {
+      id: "children",
+      title: "Дети",
+      text: "Подарок ребенку в детский дом",
+      price: 30,
+      icon: "Б",
+    },
+    {
+      id: "school",
+      title: "Школа",
+      text: "Помощь в школе или классе",
+      price: 20,
+      icon: "В",
+    },
   ],
 };
 
@@ -71,9 +125,14 @@ const choiceStage = document.getElementById("choiceStage");
 const choiceGrid = document.getElementById("choiceGrid");
 const summaryScreen = document.getElementById("summaryScreen");
 const summaryCard = document.getElementById("summaryCard");
+const summaryTitle = document.getElementById("summaryTitle");
 const summaryLines = document.getElementById("summaryLines");
+const summaryNote = document.getElementById("summaryNote");
 const backButton = document.getElementById("backButton");
 const mainButton = document.getElementById("mainButton");
+const resetDistributionButton = document.getElementById(
+  "resetDistributionButton",
+);
 const saveButton = document.getElementById("saveButton");
 const restartButton = document.getElementById("restartButton");
 const messagePanel = document.getElementById("messagePanel");
@@ -101,7 +160,9 @@ function blockBrowserEvents() {
     const blockedKeys = ["F5", "F11", "F12"];
     const blockedCombo =
       (event.ctrlKey || event.metaKey) &&
-      ["a", "c", "p", "r", "s", "u", "+", "-", "0"].includes(event.key.toLowerCase());
+      ["a", "c", "p", "r", "s", "u", "+", "-", "0"].includes(
+        event.key.toLowerCase(),
+      );
 
     if (blockedKeys.includes(event.key) || blockedCombo) {
       event.preventDefault();
@@ -140,8 +201,16 @@ function remainingMoney() {
   return TOTAL_COINS * COIN_VALUE - totalAssigned();
 }
 
-function everyBankHasMoney() {
-  return banks.every((bank) => sumFor(bank.id) > 0);
+function bankHasAvailableChoice(bankId) {
+  return choices[bankId].some((choice) => choice.price <= sumFor(bankId));
+}
+
+function bankTitleFor(bankId) {
+  return banks.find((bank) => bank.id === bankId)?.title ?? "";
+}
+
+function hasBudgetIssues() {
+  return banks.some((bank) => !selectedChoices[bank.id]);
 }
 
 function renderCoins() {
@@ -152,7 +221,9 @@ function renderCoins() {
     coin.className = `coin${owner ? " assigned" : ""}${selectedCoin === index ? " selected" : ""}`;
     coin.textContent = "10 ₽";
     coin.dataset.index = index;
-    coin.addEventListener("pointerdown", (event) => startCoinPointer(event, index));
+    coin.addEventListener("pointerdown", (event) =>
+      startCoinPointer(event, index),
+    );
 
     coinTray.append(coin);
   });
@@ -181,7 +252,9 @@ function renderBanks() {
 }
 
 function clearDropTargets() {
-  document.querySelectorAll(".bank.drop-target").forEach((bank) => bank.classList.remove("drop-target"));
+  document
+    .querySelectorAll(".bank.drop-target")
+    .forEach((bank) => bank.classList.remove("drop-target"));
 }
 
 function startCoinPointer(event, index) {
@@ -303,19 +376,20 @@ function renderDistribution() {
   currentScreen = "distribution";
   app.classList.remove("focused-mode");
   selectedChoices = { spend: null, save: null, help: null };
-  const isReady = remainingMoney() === 0 && everyBankHasMoney();
+  const isReady = remainingMoney() === 0;
   screenTitle.textContent = "У тебя есть деньги!";
   budgetLabel.textContent = `${remainingMoney()} ₽`;
   storyText.textContent =
     "Привет! У тебя есть 100 рублей. Ты можешь потратить их, отложить на мечту или помочь кому-то. Распредели все монетки по трем копилкам.";
   tipBox.textContent = isReady
-    ? "Отлично: в каждой копилке есть деньги. Можно идти дальше."
-    : "Нажми на монетку и выбери копилку. В каждой копилке должна быть хотя бы одна монетка.";
+    ? "Отлично: все монетки распределены. Можно идти дальше."
+    : "Нажми на монетку и выбери копилку или перетащи монетку в копилку. Распредели все монетки.";
   coinTray.hidden = false;
   banksEl.hidden = false;
   choiceStage.hidden = true;
   summaryScreen.hidden = true;
   backButton.hidden = true;
+  resetDistributionButton.hidden = false;
   mainButton.hidden = false;
   mainButton.textContent = "Готово";
   mainButton.disabled = !isReady;
@@ -330,9 +404,15 @@ function renderChoice(bankId) {
 
   const amount = sumFor(bankId);
   const titles = {
-    spend: ["На что потратить?", `Ты решил потратить ${amount} рублей.`],
-    save: ["На что копить?", `Ты отложил ${amount} рублей.`],
-    help: ["Кому помочь?", `Ты решил отдать ${amount} рублей на доброе дело.`],
+    spend: [
+      "Отложенные деньги на траты",
+      `Ты решил потратить ${amount} рублей.`,
+    ],
+    save: ["Отложенные деньги на будущее", `Ты отложил ${amount} рублей.`],
+    help: [
+      "Отложенные деньги на помощь",
+      `Ты решил отдать ${amount} рублей на доброе дело.`,
+    ],
   };
 
   screenTitle.textContent = titles[bankId][0];
@@ -348,10 +428,18 @@ function renderChoice(bankId) {
   choiceStage.hidden = false;
   summaryScreen.hidden = true;
   backButton.hidden = false;
+  resetDistributionButton.hidden = true;
   mainButton.hidden = false;
+  choiceGrid.innerHTML = "";
+  choiceGrid.className = "choice-grid";
+
+  if (!bankHasAvailableChoice(bankId)) {
+    renderBudgetWarningChoice(bankId);
+    return;
+  }
+
   mainButton.textContent = bankId === "help" ? "Показать итог" : "Дальше";
   mainButton.disabled = !selectedChoices[bankId];
-  choiceGrid.innerHTML = "";
 
   choices[bankId].forEach((choice) => {
     const card = document.createElement("button");
@@ -368,6 +456,35 @@ function renderChoice(bankId) {
     card.addEventListener("click", () => chooseOption(bankId, choice));
     choiceGrid.append(card);
   });
+}
+
+function renderBudgetWarningChoice(bankId) {
+  choiceGrid.className = "choice-grid budget-warning-grid";
+  mainButton.textContent = "Продолжить";
+  mainButton.disabled = false;
+
+  const warning = document.createElement("section");
+  warning.className = "budget-warning-card";
+  warning.innerHTML = `
+    <p class="message-eyebrow">${bankTitleFor(bankId)}</p>
+    <h2>${sumFor(bankId) === 0 ? "Ты на это не откладывал" : "Неграмотное распределение бюджета"}</h2>
+    <p>
+      ${budgetWarningText(bankId)}
+      В следующий раз будь внимательнее к распределению бюджета.
+    </p>
+    <button class="primary" type="button">Распределить заново</button>
+  `;
+
+  warning.querySelector("button").addEventListener("click", resetDistribution);
+  choiceGrid.append(warning);
+}
+
+function budgetWarningText(bankId) {
+  if (sumFor(bankId) === 0) {
+    return "В этот раз ты не сможешь потратить деньги на эту категорию, потому что совсем ничего на нее не отложил.";
+  }
+
+  return "В этот раз ты не сможешь потратить деньги на эту категорию: ты отложил немного, но этого ни на что не хватило.";
 }
 
 function chooseOption(bankId, choice) {
@@ -428,23 +545,57 @@ function renderSummary() {
   const spend = selectedChoices.spend;
   const save = selectedChoices.save;
   const help = selectedChoices.help;
+  const hasIssues = hasBudgetIssues();
 
   screenTitle.textContent = "Твой финансовый итог";
   budgetLabel.textContent = "100 ₽";
-  storyText.textContent = "Вот какая история получилась из твоих первых денег.";
-  tipBox.textContent = "Можно сохранить карточку или начать заново и попробовать другой путь.";
+  storyText.textContent = hasIssues
+    ? "Вот что получилось из твоих первых денег. Не все категории сработали: где-то денег не хватило или их совсем не было."
+    : "Вот какая история получилась из твоих первых денег.";
+  tipBox.textContent = hasIssues
+    ? "Можно начать заново и распределить бюджет внимательнее."
+    : "Можно сохранить карточку или начать заново и попробовать другой путь.";
   coinTray.hidden = true;
   banksEl.hidden = true;
   choiceStage.hidden = true;
   summaryScreen.hidden = false;
   backButton.hidden = true;
+  resetDistributionButton.hidden = true;
   mainButton.hidden = true;
+  summaryTitle.textContent = hasIssues
+    ? "Бюджет распределен не удачно"
+    : "100 рублей распределены с умом";
+  summaryNote.textContent = hasIssues
+    ? "Важно не просто разложить все деньги, а заранее подумать, хватит ли их на твои цели."
+    : "Ты научился главному: деньги можно тратить с умом, копить на мечту и помогать другим.";
 
-  summaryLines.innerHTML = `
-    <div class="summary-line">Ты потратил ${sumFor("spend")} рублей на ${endings[spend.id]}.</div>
-    <div class="summary-line">Отложил ${sumFor("save")} рублей на ${endings[save.id]}.</div>
-    <div class="summary-line">И помог ${sumFor("help")} рублями: выбрал ${endings[help.id]}.</div>
-  `;
+  summaryLines.innerHTML = [
+    summaryLineFor("spend", spend),
+    summaryLineFor("save", save),
+    summaryLineFor("help", help),
+  ].join("");
+}
+
+function summaryLineFor(bankId, choice) {
+  const amount = sumFor(bankId);
+
+  if (!choice) {
+    const reason =
+      amount === 0
+        ? "ты совсем ничего сюда не отложил"
+        : "ты отложил деньги, но их не хватило ни на один вариант";
+    return `<div class="summary-line warning">Категория «${bankTitleFor(bankId)}» не получилась: ${reason}. В следующий раз будь внимательнее к распределению бюджета.</div>`;
+  }
+
+  if (bankId === "spend") {
+    return `<div class="summary-line">Ты потратил ${amount} рублей на ${endings[choice.id]}.</div>`;
+  }
+
+  if (bankId === "save") {
+    return `<div class="summary-line">Отложил ${amount} рублей на ${endings[choice.id]}.</div>`;
+  }
+
+  return `<div class="summary-line">И помог ${amount} рублями: выбрал ${endings[choice.id]}.</div>`;
 }
 
 function showMessage(eyebrow, title, text, callback) {
@@ -467,6 +618,15 @@ function restartGame() {
   renderDistribution();
 }
 
+function resetDistribution() {
+  coinOwners = Array(TOTAL_COINS).fill(null);
+  selectedChoices = { spend: null, save: null, help: null };
+  selectedCoin = null;
+  cleanupCoinPointer();
+  messagePanel.hidden = true;
+  renderDistribution();
+}
+
 function returnToStart() {
   restartGame();
   startPanel.hidden = false;
@@ -480,6 +640,7 @@ function saveResultCard() {
   const spend = selectedChoices.spend;
   const save = selectedChoices.save;
   const help = selectedChoices.help;
+  const hasIssues = hasBudgetIssues();
 
   ctx.fillStyle = "#fff8eb";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -491,16 +652,56 @@ function saveResultCard() {
   ctx.strokeRect(54, 54, canvas.width - 108, canvas.height - 108);
 
   drawCardText(ctx, "Умная копилка", 600, 130, 72, "#2b2118", "700", "center");
-  drawCardText(ctx, "100 рублей распределены с умом", 600, 202, 34, "#8f6c3b", "700", "center");
-  drawCardLine(ctx, `Трачу: ${sumFor("spend")} ₽ на ${endings[spend.id]}`, 150, 330);
-  drawCardLine(ctx, `Коплю: ${sumFor("save")} ₽ на ${endings[save.id]}`, 150, 440);
-  drawCardLine(ctx, `Помогаю: ${sumFor("help")} ₽ - ${endings[help.id]}`, 150, 550);
-  drawCardText(ctx, "Деньги можно тратить с умом, копить и помогать другим.", 600, 690, 34, "#4c3929", "400", "center");
+  drawCardText(
+    ctx,
+    hasIssues
+      ? "Есть повод распределить бюджет внимательнее"
+      : "100 рублей распределены с умом",
+    600,
+    202,
+    34,
+    "#8f6c3b",
+    "700",
+    "center",
+  );
+  drawCardLine(ctx, cardLineFor("spend", spend), 150, 330);
+  drawCardLine(ctx, cardLineFor("save", save), 150, 440);
+  drawCardLine(ctx, cardLineFor("help", help), 150, 550);
+  drawCardText(
+    ctx,
+    hasIssues
+      ? "В следующий раз заранее подумай, на что должно хватить денег."
+      : "Деньги можно тратить с умом, копить и помогать другим.",
+    600,
+    690,
+    34,
+    "#4c3929",
+    "400",
+    "center",
+  );
 
   const link = document.createElement("a");
   link.download = "umnaya-kopilka-result.png";
   link.href = canvas.toDataURL("image/png");
   link.click();
+}
+
+function cardLineFor(bankId, choice) {
+  const labels = {
+    spend: "Трачу",
+    save: "Коплю",
+    help: "Помогаю",
+  };
+
+  if (!choice) {
+    return `${labels[bankId]}: ${sumFor(bankId)} ₽ - денег не хватило`;
+  }
+
+  if (bankId === "spend")
+    return `Трачу: ${sumFor("spend")} ₽ на ${endings[choice.id]}`;
+  if (bankId === "save")
+    return `Коплю: ${sumFor("save")} ₽ на ${endings[choice.id]}`;
+  return `Помогаю: ${sumFor("help")} ₽ - ${endings[choice.id]}`;
 }
 
 function drawCardLine(ctx, text, x, y) {
@@ -528,6 +729,7 @@ startButton.addEventListener("click", () => {
 
 mainButton.addEventListener("click", nextScreen);
 backButton.addEventListener("click", goBack);
+resetDistributionButton.addEventListener("click", resetDistribution);
 restartButton.addEventListener("click", restartGame);
 saveButton.addEventListener("click", saveResultCard);
 document.addEventListener("pointerdown", requestFullscreenMode, { once: true });

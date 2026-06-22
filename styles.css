@@ -405,6 +405,48 @@ h1 {
   font-weight: 700;
 }
 
+.budget-warning-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+}
+
+.budget-warning-card {
+  width: 1120px;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 58px 70px;
+  background: var(--panel);
+  border: 8px double #8f6c3b;
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.budget-warning-card h2 {
+  max-width: 900px;
+  margin: 0 0 28px;
+  color: #2b2118;
+  font-size: 58px;
+  line-height: 1.05;
+}
+
+.budget-warning-card p:last-of-type {
+  max-width: 900px;
+  min-height: 150px;
+  margin: 0;
+  color: #4c3929;
+  font-size: 34px;
+  line-height: 1.25;
+}
+
+.budget-warning-card button {
+  margin-top: 34px;
+}
+
 .summary-screen {
   position: absolute;
   inset: 0;
@@ -456,6 +498,11 @@ h1 {
   background: #f1e0be;
   font-size: 34px;
   line-height: 1.18;
+}
+
+.summary-line.warning {
+  border-left-color: var(--red);
+  background: #ead8c4;
 }
 
 .summary-note {
